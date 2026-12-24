@@ -1,0 +1,17 @@
+# Secrets Firebase : NE JAMAIS les publier
+serviceAccountKey.json
+**/serviceAccountKey*.json
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Flutter (fichiers générés)
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/pubspec.lock
+mobile/*.iml
+mobile/.idea/

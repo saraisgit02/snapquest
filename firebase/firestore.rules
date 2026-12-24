@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Règles de sécurité Firestore.
+// - Tout utilisateur connecté peut LIRE les profils (pour le classement).
+// - Un utilisateur peut CRÉER son propre profil à l'inscription, avec 0 point.
+// - Il peut modifier son nom/prénom, mais JAMAIS ses points, stats ou badges :
+//   ces champs sont écrits uniquement par le serveur Backend (SDK Admin,
+//   qui ignore ces règles). Impossible donc de tricher depuis l'appli.
+// - L'historique n'est lisible que par son propriétaire et écrit par le serveur.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(
+                         ['firstName', 'lastName', 'email', 'totalPoints', 'createdAt'])
+                    && request.resource.data.totalPoints == 0;
+
+      allow update: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['firstName', 'lastName']);
+
+      match /history/{gameId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+  }
+}
